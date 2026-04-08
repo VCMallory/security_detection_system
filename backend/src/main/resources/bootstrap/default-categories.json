@@ -1,0 +1,178 @@
+[
+  {
+    "categoryCode": "UNKNOWN",
+    "categoryName": "未知类别",
+    "riskLevel": 1,
+    "description": "未匹配到的类别",
+    "status": 1,
+    "sortNo": 999
+  },
+  {
+    "categoryCode": "knife",
+    "categoryName": "刀具",
+    "riskLevel": 5,
+    "description": "各类管制刀具和锋利器具",
+    "status": 1,
+    "sortNo": 1
+  },
+  {
+    "categoryCode": "gun",
+    "categoryName": "枪支",
+    "riskLevel": 5,
+    "description": "枪支与类似武器",
+    "status": 1,
+    "sortNo": 2
+  },
+  {
+    "categoryCode": "gun_part",
+    "categoryName": "枪支部件",
+    "riskLevel": 5,
+    "description": "枪支配件或核心部件",
+    "status": 1,
+    "sortNo": 3
+  },
+  {
+    "categoryCode": "explosive",
+    "categoryName": "爆炸物",
+    "riskLevel": 5,
+    "description": "爆炸物或高危爆炸危险品",
+    "status": 1,
+    "sortNo": 4
+  },
+  {
+    "categoryCode": "lighter",
+    "categoryName": "打火机",
+    "riskLevel": 4,
+    "description": "打火机及火种",
+    "status": 1,
+    "sortNo": 5
+  },
+  {
+    "categoryCode": "flammable_liquid",
+    "categoryName": "易燃液体",
+    "riskLevel": 4,
+    "description": "易燃或高风险液体",
+    "status": 1,
+    "sortNo": 6
+  },
+  {
+    "categoryCode": "blunt_weapon",
+    "categoryName": "钝器",
+    "riskLevel": 4,
+    "description": "棍棒类钝器",
+    "status": 1,
+    "sortNo": 7
+  },
+  {
+    "categoryCode": "wrench",
+    "categoryName": "扳手",
+    "riskLevel": 4,
+    "description": "扳手等重型工具",
+    "status": 1,
+    "sortNo": 8
+  },
+  {
+    "categoryCode": "pliers",
+    "categoryName": "钳子",
+    "riskLevel": 4,
+    "description": "钳子类工具",
+    "status": 1,
+    "sortNo": 9
+  },
+  {
+    "categoryCode": "scissors",
+    "categoryName": "剪刀",
+    "riskLevel": 4,
+    "description": "剪刀等锋利器具",
+    "status": 1,
+    "sortNo": 10
+  },
+  {
+    "categoryCode": "hammer",
+    "categoryName": "锤子",
+    "riskLevel": 4,
+    "description": "锤子等敲击工具",
+    "status": 1,
+    "sortNo": 11
+  },
+  {
+    "categoryCode": "handcuffs",
+    "categoryName": "手铐",
+    "riskLevel": 4,
+    "description": "手铐等约束器具",
+    "status": 1,
+    "sortNo": 12
+  },
+  {
+    "categoryCode": "baton",
+    "categoryName": "警棍",
+    "riskLevel": 4,
+    "description": "警棍或伸缩棍",
+    "status": 1,
+    "sortNo": 13
+  },
+  {
+    "categoryCode": "sprayer",
+    "categoryName": "喷雾器",
+    "riskLevel": 3,
+    "description": "喷雾瓶、喷射器具",
+    "status": 1,
+    "sortNo": 14
+  },
+  {
+    "categoryCode": "powerbank",
+    "categoryName": "充电宝",
+    "riskLevel": 3,
+    "description": "充电宝和便携电池",
+    "status": 1,
+    "sortNo": 15
+  },
+  {
+    "categoryCode": "bullet",
+    "categoryName": "子弹",
+    "riskLevel": 5,
+    "description": "子弹及弹药",
+    "status": 1,
+    "sortNo": 16
+  },
+  {
+    "categoryCode": "water",
+    "categoryName": "液体容器",
+    "riskLevel": 2,
+    "description": "饮用水或液体瓶装物",
+    "status": 1,
+    "sortNo": 17
+  },
+  {
+    "categoryCode": "mobile_phone",
+    "categoryName": "手机",
+    "riskLevel": 2,
+    "description": "手机电子设备",
+    "status": 1,
+    "sortNo": 18
+  },
+  {
+    "categoryCode": "laptop",
+    "categoryName": "笔记本电脑",
+    "riskLevel": 2,
+    "description": "笔记本电脑设备",
+    "status": 1,
+    "sortNo": 19
+  },
+  {
+    "categoryCode": "tablet",
+    "categoryName": "平板电脑",
+    "riskLevel": 2,
+    "description": "平板电脑设备",
+    "status": 1,
+    "sortNo": 20
+  },
+  {
+    "categoryCode": "cosmetic",
+    "categoryName": "化妆品",
+    "riskLevel": 2,
+    "description": "化妆品或洗护容器",
+    "status": 1,
+    "sortNo": 21
+  }
+]

@@ -15,6 +15,8 @@ export const api = {
   deleteCategory: (id) => http.delete(`/api/categories/${id}`).then(r => r.data),
 
   models: () => http.get('/api/models').then(r => r.data),
+  modelCatalog: () => http.get('/api/models/catalog').then(r => r.data),
+  importCatalogModel: (catalogId) => http.post(`/api/models/catalog/${catalogId}/import`).then(r => r.data),
   createModel: (data) => http.post('/api/models', data).then(r => r.data),
   updateModel: (id, data) => http.put(`/api/models/${id}`, data).then(r => r.data),
   activateModel: (id) => http.post(`/api/models/${id}/activate`).then(r => r.data),

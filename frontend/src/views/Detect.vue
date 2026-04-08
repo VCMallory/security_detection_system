@@ -3,13 +3,23 @@
     <template #header>上传图片并在线检测</template>
 
     <el-form inline>
+      <el-form-item label="检测模型">
+        <el-select v-model="modelVersionId" clearable filterable placeholder="留空则使用当前启用模型" style="width: 320px">
+          <el-option v-for="item in models" :key="item.id" :label="formatModel(item)" :value="item.id" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="置信度阈值">
         <el-input-number v-model="threshold" :min="0" :max="1" :step="0.05" />
       </el-form-item>
-      <el-form-item label="模型版本ID（可选）">
-        <el-input v-model="modelVersionId" placeholder="不填则使用当前启用模型" style="width: 220px" />
-      </el-form-item>
     </el-form>
+
+    <el-alert
+      v-if="activeModel"
+      :title="`当前启用模型：${formatModel(activeModel)}`"
+      type="info"
+      :closable="false"
+      style="margin-bottom: 12px"
+    />
 
     <el-upload
       drag
@@ -42,12 +52,12 @@
         </div>
       </div>
 
-      <el-table :data="results" style="width: 520px" height="420">
-        <el-table-column prop="labelName" label="类别" />
-        <el-table-column prop="confidenceScore" label="置信度" />
+      <el-table :data="results" style="width: 560px" height="420">
+        <el-table-column prop="labelName" label="类别" width="160" />
+        <el-table-column prop="confidenceScore" label="置信度" width="100" />
         <el-table-column label="bbox">
           <template #default="{ row }">
-            [{{ row.bboxXmin }},{{ row.bboxYmin }},{{ row.bboxXmax }},{{ row.bboxYmax }}]
+            [{{ row.bboxXmin }}, {{ row.bboxYmin }}, {{ row.bboxXmax }}, {{ row.bboxYmax }}]
           </template>
         </el-table-column>
       </el-table>
@@ -56,22 +66,30 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 import { ElMessage } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
 
 const threshold = ref(0.25)
-const modelVersionId = ref('')
+const modelVersionId = ref(null)
 const loading = ref(false)
 const file = ref(null)
 const previewUrl = ref('')
 const taskId = ref(null)
 const results = ref([])
+const models = ref([])
 
 const imgEl = ref(null)
 const imgNatural = ref({ w: 1, h: 1 })
 const imgDisplayed = ref({ w: 1, h: 1 })
+
+const activeModel = computed(() => models.value.find(item => item.isActive === 1) || null)
+
+async function loadModels() {
+  const res = await api.models()
+  if (res.success) models.value = res.data || []
+}
 
 function onFileChange(uploadFile) {
   file.value = uploadFile.raw
@@ -90,11 +108,16 @@ function bboxStyle(r) {
   const sx = imgDisplayed.value.w / imgNatural.value.w
   const sy = imgDisplayed.value.h / imgNatural.value.h
   return {
-    left: (r.bboxXmin * sx) + 'px',
-    top: (r.bboxYmin * sy) + 'px',
-    width: ((r.bboxXmax - r.bboxXmin) * sx) + 'px',
-    height: ((r.bboxYmax - r.bboxYmin) * sy) + 'px',
+    left: `${r.bboxXmin * sx}px`,
+    top: `${r.bboxYmin * sy}px`,
+    width: `${(r.bboxXmax - r.bboxXmin) * sx}px`,
+    height: `${(r.bboxYmax - r.bboxYmin) * sy}px`,
   }
+}
+
+function formatModel(item) {
+  const suffix = item.isActive === 1 ? '（当前启用）' : ''
+  return `${item.modelName} ${item.versionNo} ${suffix}`.trim()
 }
 
 async function onDetect() {
@@ -104,13 +127,14 @@ async function onDetect() {
     const fd = new FormData()
     fd.append('file', file.value)
     fd.append('threshold', threshold.value)
-    if (modelVersionId.value) fd.append('modelVersionId', modelVersionId.value)
+    if (modelVersionId.value !== null && modelVersionId.value !== undefined) {
+      fd.append('modelVersionId', modelVersionId.value)
+    }
 
     const res = await api.detect(fd)
     if (!res.success) throw new Error(res.message)
     taskId.value = res.data.taskId
 
-    // 拉取详情（含 results）
     const detail = await api.taskDetail(taskId.value)
     if (!detail.success) throw new Error(detail.message)
     results.value = detail.data.results || []
@@ -121,12 +145,45 @@ async function onDetect() {
     loading.value = false
   }
 }
+
+onMounted(loadModels)
 </script>
 
 <style scoped>
-.preview-wrap { display:flex; gap: 12px; align-items:flex-start; }
-.img-wrap { position: relative; width: 520px; height: 420px; background: #00000008; overflow: hidden; }
-.img-wrap img { max-width: 520px; max-height: 420px; display:block; margin:0 auto; }
-.bbox { position:absolute; border: 2px solid #f56c6c; box-sizing:border-box; }
-.tag { position:absolute; top:-18px; left:0; background:#f56c6c; color:white; font-size:12px; padding:0 4px; }
+.preview-wrap {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.img-wrap {
+  position: relative;
+  width: 520px;
+  height: 420px;
+  background: #00000008;
+  overflow: hidden;
+}
+
+.img-wrap img {
+  max-width: 520px;
+  max-height: 420px;
+  display: block;
+  margin: 0 auto;
+}
+
+.bbox {
+  position: absolute;
+  border: 2px solid #f56c6c;
+  box-sizing: border-box;
+}
+
+.tag {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  background: #f56c6c;
+  color: white;
+  font-size: 12px;
+  padding: 0 4px;
+}
 </style>

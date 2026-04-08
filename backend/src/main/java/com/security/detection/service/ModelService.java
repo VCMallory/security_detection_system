@@ -3,6 +3,7 @@ package com.security.detection.service;
 import com.security.detection.dto.ModelDtos;
 import com.security.detection.entity.ModelVersion;
 import com.security.detection.repo.ModelVersionRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +19,28 @@ public class ModelService {
     }
 
     public List<ModelVersion> list() {
-        return repo.findAll();
+        return repo.findAll(Sort.by(
+                Sort.Order.desc("isActive"),
+                Sort.Order.desc("updatedAt"),
+                Sort.Order.asc("modelName")
+        ));
     }
 
     public ModelVersion create(ModelDtos.CreateOrUpdate req) {
         ModelVersion m = new ModelVersion();
         apply(m, req);
+        if (m.getIsActive() != null && m.getIsActive() == 1) {
+            deactivateOthers(null);
+        }
         return repo.save(m);
     }
 
     public ModelVersion update(Long id, ModelDtos.CreateOrUpdate req) {
         ModelVersion m = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("模型不存在"));
         apply(m, req);
+        if (m.getIsActive() != null && m.getIsActive() == 1) {
+            deactivateOthers(id);
+        }
         return repo.save(m);
     }
 
@@ -39,12 +50,7 @@ public class ModelService {
 
     @Transactional
     public void activate(Long id) {
-        repo.findAll().forEach(m -> {
-            if (m.getIsActive() == 1) {
-                m.setIsActive(0);
-                repo.save(m);
-            }
-        });
+        deactivateOthers(id);
         ModelVersion target = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("模型不存在"));
         target.setIsActive(1);
         repo.save(target);
@@ -63,5 +69,15 @@ public class ModelService {
         m.setThresholdDefault(req.getThresholdDefault());
         m.setIsActive(req.getIsActive());
         m.setRemark(req.getRemark());
+    }
+
+    private void deactivateOthers(Long excludeId) {
+        repo.findAll().forEach(m -> {
+            boolean shouldSkip = excludeId != null && excludeId.equals(m.getId());
+            if (!shouldSkip && m.getIsActive() != null && m.getIsActive() == 1) {
+                m.setIsActive(0);
+                repo.save(m);
+            }
+        });
     }
 }

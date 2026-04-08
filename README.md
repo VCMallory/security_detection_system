@@ -1,135 +1,131 @@
-# 基于深度学习的安检管制物品识别系统
+# 安检管制物品识别系统
 
-本工程根据用户上传的《基于深度学习的安检管制物品识别系统项目说明文档（含数据库设计与字段说明）》整理并实现，覆盖如下交付内容：
+这是一个基于 `Vue 3 + Spring Boot + FastAPI` 的安检识别系统，当前已经支持：
 
-- Vue 3 前端
-- Spring Boot 后端
-- Python 推理服务（支持 Mock / ONNX Runtime 双模式）
-- MySQL 数据库脚本
-- 视频抽帧检测（上传视频 → 抽帧 → 批量帧任务 → 批量推理 → 聚合结果）
-- 模型训练与导出脚本模板
-- 测试用例文档、设计说明、部署脚本
-
-## 1. 已实现功能
-
-### 1.1 前端
-- 登录页
-- 首页统计看板
-- 在线图片检测中心
-- 在线视频抽帧检测中心
-- 历史任务列表与详情
-- 视频父任务详情（帧列表、每帧原图、结果图、结果明细）
+- 图片检测
+- 视频抽帧检测
 - 模型版本管理
-- 危险品类别管理
-- 用户管理
-- 人工复核
-- 审计日志查看
+- 公开预训练模型目录
+- YOLOv8 继续训练、评估与 ONNX 导出
+- 任务留痕、人工复核、审计日志
 
-### 1.2 后端
-- JWT 登录认证
-- RBAC 基础角色控制
-- 用户、类别、模型版本 CRUD
-- 文件上传与资源登记
-- 图片检测任务创建、推理调用、结果落库
-- 视频抽帧检测：
-  - 上传视频文件
-  - ffmpeg 自动抽帧
-  - 写入 `video_frame` 表
-  - 为每一帧创建子任务（`FRAME`）
-  - 批量调用推理服务
-  - 聚合更新父任务（`VIDEO`）
-- 任务历史查询与分页
-- 人工复核与处置闭环
-- 审计日志记录
-- 统计分析接口
+## 1. 这次已经补上的能力
 
-### 1.3 推理服务
-- `/predict` 图片推理接口
-- Mock 模式：无模型文件时可直接演示
-- ONNX Runtime 模式：有模型文件时可切换到真实推理
-- 支持阈值参数、模型路径、返回检测框与类别分数
+### 1.1 真实模型推理
 
+`inference-service` 现在不再只是 `mock` 演示：
 
-## 1.4 本次新增：模型与训练集
-- 已补充 `datasets/` 合成训练集（train / val / test + labels + data.yaml）
-- 已补充 `models/demo-rule/security_demo_rule_model.json` 可直接联调的示例模型
-- 已补充 `model-training/train_yolov8.py`、`evaluate.py`、`model-export/export_to_onnx.py`
-- 已把数据库种子里的默认模型路径改成新补充的示例模型路径
+- 支持本地 `*.pt` / `*.onnx` 权重
+- 支持 Hugging Face 直链权重
+- 支持 Ultralytics 官方模型别名
+- 图片和视频共用同一套检测链路
 
-## 2. 数据库新增说明（视频检测）
+### 1.2 内置公开安检模型
 
-### 2.1 `detection_task` 扩展字段
-- `batch_no`：视频批次号
-- `parent_task_id`：父视频任务 ID
-- `frame_no`：第几帧
-- `frame_time_ms`：帧对应视频时间点（毫秒）
+系统已经内置一组公开预训练模型目录，启动后会自动同步到数据库：
 
-### 2.2 新增 `video_frame`
-用于保存视频文件、抽帧图片、父任务、子任务之间的关系，并记录帧号、时间点、处理状态。
+- `YOLOv8-PIDray`
+- `YOLOv8-SIXray`
+- `YOLOv8-OPIXray`
+- `YOLOv8-HiXray`
 
-## 3. 快速启动
+其中：
 
-### 3.1 推荐方式：Docker Compose
-```bash
-cd deploy
-docker-compose up -d --build
-```
+- `PIDray` 适合 12 类违禁品检测
+- `SIXray` 适合常见违禁品通用检测
+- `OPIXray` 更偏刀具专项和遮挡场景
+- `HiXray` 更偏液体、打火机、充电宝、电子设备等细粒度识别
 
-说明：
-- MySQL 会自动执行 `sql/schema.sql` 和 `sql/seed.sql`
-- 后端镜像已内置 `ffmpeg`
-- 上传文件和抽帧结果会落到 `runtime_uploads/`
+这些模型都可以直接用于图片，也可以直接用于视频逐帧检测。
 
-### 3.2 本地开发方式
+### 1.3 类目兼容
 
-#### 推理服务
+后端已经补齐公开数据集常见类别，并加入标签别名映射，例如：
+
+- `folding_knife` / `straight_knife` -> `knife`
+- `portable_charger_1` / `portable_charger_2` -> `powerbank`
+- `nonmetallic_lighter` -> `lighter`
+
+这样公开模型输出的标签不会再大量落到 `UNKNOWN`。
+
+## 2. 快速启动
+
+### 2.1 推理服务
+
 ```bash
 cd inference-service
 pip install -r requirements.txt
 py -m uvicorn app:app --reload --port 5001
 ```
 
-#### 后端
-本地启动后端前，请先安装：
-- JDK 8
-- Maven
-- MySQL 5.7+/8.0
-- ffmpeg
+### 2.2 后端
 
 ```bash
 cd backend
 mvn clean spring-boot:run
 ```
 
-#### 前端
+### 2.3 前端
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
+## 3. 模型使用方式
 
-### 3.3 模型与训练集使用
+### 3.1 直接使用公开预训练模型
+
+启动后进入“模型版本管理”页面，可以看到公开模型库，支持：
+
+- 查看数据集、适用场景、指标
+- 一键导入到系统
+- 一键设为启用模型
+
+首次使用远程 Hugging Face 权重时，推理服务会自动下载并缓存模型。
+
+### 3.2 使用本地训练好的模型
+
+在模型管理页新增模型时，`modelPath` 支持：
+
+- 本地路径，例如 `../models/pretrained/yolov8_pidray_public/best.pt`
+- Hugging Face 直链
+- Ultralytics 模型别名，例如 `yolov8m.pt`
+
+## 4. 训练与导出
+
+### 4.1 下载公开权重
+
 ```bash
-# 1) 直接使用内置示例模型联调
-# 数据库默认模型路径：../models/demo-rule/security_demo_rule_model.json
-
-# 2) 如需训练 YOLOv8
-pip install -r model-training/requirements.txt
-python model-training/train_yolov8.py
-python model-export/export_to_onnx.py
+python model-training/download_pretrained.py --model yolov8_pidray_public
 ```
 
-## 4. 默认账号
-- 管理员：admin / 123456
-- 安检员：inspector / 123456
+### 4.2 基于公开模型继续训练
 
-## 5. 视频抽帧检测接口
-- `POST /api/tasks/detect-video`
-  - 入参：`file`、`threshold`、`modelVersionId`、`frameIntervalSeconds`、`maxFrames`
-  - 处理流程：上传视频 → 抽帧 → 批量建子任务 → 批量推理 → 聚合父任务
+```bash
+python model-training/train_yolov8.py --catalog-model yolov8_pidray_public --epochs 80 --name pidray_finetune
+```
+
+### 4.3 评估
+
+```bash
+python model-training/evaluate.py --weights model-training/runs/pidray_finetune/weights/best.pt
+```
+
+### 4.4 导出 ONNX
+
+```bash
+python model-export/export_to_onnx.py --weights model-training/runs/pidray_finetune/weights/best.pt --simplify
+```
+
+## 5. 默认账号
+
+- 管理员：`admin / 123456`
+- 安检员：`inspector / 123456`
 
 ## 6. 说明
-1. 这套工程已具备完整原型链路，可直接作为毕业设计系统基础版本。
-2. 当前推理服务默认使用 Mock 结果，保证前后端与数据库链路可直接跑通。
-3. 若后续需要真实视频检测效果，可在当前基础上把 ONNX 模型接入推理服务，并调优抽帧策略与批量并发参数。
+
+1. 当前内置公开模型主要来自公开研究数据集与公开权重仓库，适合原型验证、课程设计和研究实验。
+2. 如果你要在真实业务里追求更高精度，建议在你自己的安检机图像、视频抽帧数据上继续微调。
+3. 某些公开数据集与权重仅限学术研究使用，正式商用前请务必核对许可范围。

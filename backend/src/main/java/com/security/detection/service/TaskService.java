@@ -1,27 +1,48 @@
 package com.security.detection.service;
 
 import com.security.detection.dto.TaskDtos;
-import com.security.detection.entity.*;
-import com.security.detection.repo.*;
+import com.security.detection.entity.DangerousItemCategory;
+import com.security.detection.entity.DetectionResult;
+import com.security.detection.entity.DetectionTask;
+import com.security.detection.entity.FileResource;
+import com.security.detection.entity.ModelVersion;
+import com.security.detection.entity.VideoFrame;
+import com.security.detection.repo.DangerousItemCategoryRepository;
+import com.security.detection.repo.DetectionResultRepository;
+import com.security.detection.repo.DetectionTaskRepository;
+import com.security.detection.repo.FileResourceRepository;
+import com.security.detection.repo.ModelVersionRepository;
+import com.security.detection.repo.VideoFrameRepository;
 import com.security.detection.security.UserPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
 public class TaskService {
+
+    private static final Map<String, String> LABEL_ALIASES = createLabelAliases();
 
     private final DetectionTaskRepository taskRepo;
     private final DetectionResultRepository resultRepo;
@@ -164,7 +185,7 @@ public class TaskService {
             parent.setHitFlag(hitFrames > 0 ? 1 : 0);
             parent.setStatus(failedFrames > 0 ? (successFrames > 0 ? "PARTIAL_SUCCESS" : "FAILED") : "SUCCESS");
             if (failedFrames > 0) {
-                parent.setErrorMessage("部分帧检测失败，成功 " + successFrames + " 帧，失败 " + failedFrames + " 帧");
+                parent.setErrorMessage("视频部分帧检测失败，成功 " + successFrames + " 帧，失败 " + failedFrames + " 帧");
             }
             taskRepo.save(parent);
         } catch (Exception e) {
@@ -210,12 +231,12 @@ public class TaskService {
                     threshold);
 
             Map<String, DangerousItemCategory> byCode = categoryRepo.findAll().stream()
-                    .collect(Collectors.toMap(DangerousItemCategory::getCategoryCode, c -> c, (a, b) -> a));
-            Map<String, DangerousItemCategory> byName = categoryRepo.findAll().stream()
-                    .collect(Collectors.toMap(DangerousItemCategory::getCategoryName, c -> c, (a, b) -> a));
+                    .collect(Collectors.toMap(c -> normalizeLabel(c.getCategoryCode()), c -> c, (a, b) -> a));
 
             int idx = 0;
-            List<InferenceClient.DetectionBox> dets = pred.getDetections() == null ? Collections.<InferenceClient.DetectionBox>emptyList() : pred.getDetections();
+            List<InferenceClient.DetectionBox> dets = pred.getDetections() == null
+                    ? Collections.<InferenceClient.DetectionBox>emptyList()
+                    : pred.getDetections();
 
             Long resultImageId = null;
             try {
@@ -225,9 +246,7 @@ public class TaskService {
             }
 
             for (InferenceClient.DetectionBox d : dets) {
-                DangerousItemCategory cat = byCode.get(d.getLabel());
-                if (cat == null) cat = byName.get(d.getLabel());
-                if (cat == null) cat = byCode.get("UNKNOWN");
+                DangerousItemCategory cat = resolveCategory(byCode, d.getLabel());
                 if (cat == null) {
                     throw new IllegalStateException("危险品类别表缺少 UNKNOWN 默认类别");
                 }
@@ -350,5 +369,42 @@ public class TaskService {
 
     private String genBatchNo() {
         return "B" + System.currentTimeMillis() + String.format("%03d", new Random().nextInt(1000));
+    }
+
+    private DangerousItemCategory resolveCategory(Map<String, DangerousItemCategory> byCode, String label) {
+        String normalized = normalizeLabel(label);
+        DangerousItemCategory direct = byCode.get(normalized);
+        if (direct != null) return direct;
+
+        String alias = LABEL_ALIASES.get(normalized);
+        if (alias != null) {
+            DangerousItemCategory aliased = byCode.get(alias);
+            if (aliased != null) return aliased;
+        }
+        return byCode.get("unknown");
+    }
+
+    private String normalizeLabel(String label) {
+        if (label == null) return "";
+        return label.trim().toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("_+", "_")
+                .replaceAll("^_|_$", "");
+    }
+
+    private static Map<String, String> createLabelAliases() {
+        Map<String, String> aliases = new HashMap<String, String>();
+        aliases.put("folding_knife", "knife");
+        aliases.put("straight_knife", "knife");
+        aliases.put("utility_knife", "knife");
+        aliases.put("multi_tool_knife", "knife");
+        aliases.put("portable_charger_1", "powerbank");
+        aliases.put("portable_charger_2", "powerbank");
+        aliases.put("nonmetallic_lighter", "lighter");
+        aliases.put("gun_component", "gun_part");
+        aliases.put("gun_parts", "gun_part");
+        aliases.put("battery", "powerbank");
+        aliases.put("spray", "sprayer");
+        return Collections.unmodifiableMap(aliases);
     }
 }

@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface ModelVersionRepository extends JpaRepository<ModelVersion, Long> {
     Optional<ModelVersion> findByIsActive(Integer isActive);
+    Optional<ModelVersion> findByModelNameAndVersionNo(String modelName, String versionNo);
 }
