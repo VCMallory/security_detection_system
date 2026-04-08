@@ -1,0 +1,13 @@
+path: /mnt/data/security_work/security_detection_system/datasets
+train: images/train
+val: images/val
+test: images/test
+
+nc: 6
+names:
+  0: knife
+  1: gun_part
+  2: explosive
+  3: lighter
+  4: flammable_liquid
+  5: blunt_weapon

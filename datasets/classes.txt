@@ -1,0 +1,6 @@
+knife
+gun_part
+explosive
+lighter
+flammable_liquid
+blunt_weapon

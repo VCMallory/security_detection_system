@@ -1,0 +1,16 @@
+{
+  "image_size": 128,
+  "classes": [
+    "knife",
+    "gun_part",
+    "explosive",
+    "lighter",
+    "flammable_liquid",
+    "blunt_weapon"
+  ],
+  "counts": {
+    "train": 96,
+    "val": 18,
+    "test": 18
+  }
+}

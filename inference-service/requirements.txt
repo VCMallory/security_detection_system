@@ -1,0 +1,8 @@
+fastapi>=0.116,<1
+uvicorn>=0.35,<1
+python-multipart>=0.0.20,<1
+pillow>=12.0.0,<13
+numpy>=2.3.4,<3
+# 若后续要接真实 YOLOv8/ONNX 模型，可额外安装：
+# ultralytics
+# onnxruntime

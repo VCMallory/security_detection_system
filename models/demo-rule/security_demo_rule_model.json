@@ -1,0 +1,141 @@
+{
+  "type": "demo_rule_security_v1",
+  "name": "security-demo-rule-model",
+  "description": "用于当前项目快速联调的演示模型，适配本次补充进去的合成训练集图片。真实项目请替换成训练后的 YOLO / ONNX 模型。",
+  "classes": [
+    {
+      "label": "knife",
+      "min_pixels": 18,
+      "min_width": 18,
+      "min_height": 5,
+      "max_height": 14,
+      "min_aspect": 2.0,
+      "max_aspect": 8.0,
+      "ranges": [
+        {
+          "lower": [
+            185,
+            195,
+            205
+          ],
+          "upper": [
+            230,
+            235,
+            240
+          ]
+        }
+      ]
+    },
+    {
+      "label": "gun_part",
+      "min_pixels": 28,
+      "min_width": 20,
+      "min_height": 12,
+      "max_height": 34,
+      "min_aspect": 1.1,
+      "max_aspect": 2.5,
+      "ranges": [
+        {
+          "lower": [
+            60,
+            60,
+            60
+          ],
+          "upper": [
+            130,
+            130,
+            135
+          ]
+        }
+      ]
+    },
+    {
+      "label": "explosive",
+      "min_pixels": 24,
+      "min_width": 18,
+      "min_height": 20,
+      "min_aspect": 0.5,
+      "max_aspect": 2.0,
+      "ranges": [
+        {
+          "lower": [
+            175,
+            20,
+            20
+          ],
+          "upper": [
+            235,
+            80,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "label": "lighter",
+      "min_pixels": 18,
+      "min_width": 10,
+      "min_height": 20,
+      "min_aspect": 0.25,
+      "max_aspect": 1.2,
+      "ranges": [
+        {
+          "lower": [
+            45,
+            110,
+            185
+          ],
+          "upper": [
+            90,
+            155,
+            235
+          ]
+        }
+      ]
+    },
+    {
+      "label": "flammable_liquid",
+      "min_pixels": 18,
+      "min_width": 10,
+      "min_height": 18,
+      "min_aspect": 0.25,
+      "max_aspect": 1.2,
+      "ranges": [
+        {
+          "lower": [
+            220,
+            120,
+            35
+          ],
+          "upper": [
+            255,
+            165,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "label": "blunt_weapon",
+      "min_pixels": 22,
+      "min_width": 14,
+      "min_height": 24,
+      "min_aspect": 0.25,
+      "max_aspect": 1.4,
+      "ranges": [
+        {
+          "lower": [
+            95,
+            55,
+            20
+          ],
+          "upper": [
+            140,
+            90,
+            55
+          ]
+        }
+      ]
+    }
+  ]
+}
